@@ -1,0 +1,345 @@
+<% layout("layouts/boilerplate") %>
+
+<style>
+    /* Holds both the filter system and right side buttons */
+    .filter-wrapper {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+    }
+
+    /* Carousel track wrapper to isolate absolute scroll buttons */
+    .filters-carousel-container {
+        position: relative;
+        display: flex;
+        align-items: center;
+        flex-grow: 1;
+        overflow: hidden;
+        margin-right: 1.5rem;
+    }
+
+    /* Filters horizontal view track box */
+    #filters {
+        display: flex;
+        gap: 2.5rem;
+        margin-bottom: 1rem;
+        margin-top: 1.5rem;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 0.75rem;
+        align-items: center;
+        scroll-behavior: smooth;
+        flex-grow: 1;
+    }
+
+    /* Hide standard desktop scrollbars */
+    #filters::-webkit-scrollbar {
+        display: none;
+    }
+    #filters {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    /* Left and Right Carousel Floating Action Buttons */
+    .scroll-btn {
+        position: absolute;
+        width: 2rem;
+        height: 2rem;
+        background-color: #fff;
+        border: 1px solid rgb(218, 218, 218); /* FIXED: Removed the # from rgb */
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 5;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        top: 50%; /* Adjusted for perfect vertical centering */
+        transform: translateY(-50%);
+    }
+    
+    .scroll-btn:hover {
+        transform: translateY(-50%) scale(1.06);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+    }
+
+    .left-btn {
+        left: 5px;
+        display: none; /* Hidden by default at starting index position */
+    }
+
+    .right-btn {
+        right: 5px;
+    }
+
+    /* Individual Filter Styles */
+    .filter { 
+        display: flex;
+        flex-direction: column; 
+        align-items: center;
+        opacity: 0.65;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        flex-shrink: 0;
+        border-bottom: 2px solid transparent;
+        padding-bottom: 0.25rem;
+    }
+
+    .filter:hover {
+        opacity: 1;
+        border-bottom: 2px solid #222222;
+    }
+
+    .filter i {
+        font-size: 1.4rem; 
+        margin-bottom: 0.4rem;
+    }
+
+    .filter p {
+        font-size: 0.75rem;
+        margin: 0; 
+        font-weight: 500;
+    }
+
+    /* Container for Right-side Filter Option Controls */
+    .right-controls {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-shrink: 0;
+    }
+
+    /* Standardized Modular Action Control Button Box Base */
+    .action-filter-btn {
+        border: 1px solid #e2e2e2;
+        border-radius: 12px;
+        height: 3.25rem;
+        padding: 0 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        background-color: #fff;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .action-filter-btn:hover {
+        border-color: #a2a2a2;
+    }
+
+    /* Tax Toggle Configuration block */
+    .tax-toggle {
+        border: 1px solid #e2e2e2;
+        border-radius: 12px;
+        height: 3.25rem;
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        background-color: #fff;
+    }
+
+    .tax-toggle label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .form-check-input:checked {
+        background-color: #222222;
+        border-color: #222222;
+    }
+
+    .tax-info {
+        display: none;
+    }
+</style>
+
+<!-- Top Navigation Filter Bar -->
+<div class="filter-wrapper">
+    
+    <!-- Left Section: Scrolling Track Inside Relative Shell -->
+    <div class="filters-carousel-container">
+        <button class="scroll-btn left-btn" id="scroll-left">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        
+        <div id="filters">
+            <!-- Matches the unique filters from your reference layout image_4a07c0.png -->
+            <div class="filter">
+                <div><i class="fa-solid fa-wine-glass"></i></div>
+                <p>Vineyards</p>
+            </div>
+            <div class="filter">
+                <div><i class="fa-solid fa-igloo"></i></div>
+                <p>Domes</p>
+            </div>
+            <div class="filter">
+                <div><i class="fa-solid fa-compass-drafting"></i></div>
+                <p>Design</p>
+            </div>
+            <div class="filter">
+                <div><i class="fa-solid fa-campground"></i></div>
+                <p>A-frames</p>
+            </div>
+            <div class="filter">
+                <div><i class="fa-solid fa-leaf"></i></div>
+                <p>Earth homes</p>
+            </div>
+            <div class="filter">
+                <div><i class="fa-solid fa-bell-concierge"></i></div>
+                <p>Luxe</p>
+            </div>
+            <div class="filter">
+                <div><i class="fa-solid fa-umbrella-beach"></i></div>
+                <p>Islands</p>
+            </div>
+            <div class="filter">
+                <div><i class="fa-solid fa-skiing"></i></div>
+                <p>Skiing</p>
+            </div>
+            <div class="filter">
+                <div><i class="fa-solid fa-hotel"></i></div>
+                <p>Mansions</p>
+            </div>
+            <div class="filter">
+                <div><i class="fa-solid fa-mountain-sun"></i></div>
+                <p>Caves</p>
+            </div>
+            <div class="filter">
+                <div><i class="fa-solid fa-fire"></i></div>
+                <p>Trending</p>
+            </div>
+            <div class="filter"> 
+                <div><i class="fa-solid fa-bed"></i></div>
+                <p>Rooms</p>
+            </div>
+            <div class="filter"> 
+                <div><i class="fa-solid fa-cow"></i></div>
+                <p>Farms</p>
+            </div>
+            <div class="filter"> 
+                <div><i class="fa-solid fa-snowflake"></i></div>
+                <p>Arctic</p>
+            </div>
+        </div>
+
+        <button class="scroll-btn right-btn" id="scroll-right">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- Right Section: Fixed Utilities Buttons Panel Layout -->
+    <div class="right-controls">
+        <div class="action-filter-btn">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Filters</span>
+        </div>
+
+        <div class="tax-toggle">
+            <div class="form-check form-switch form-check-reverse">
+                <input class="form-check-input" type="checkbox" role="switch" id="toggleTax">
+                <label class="form-check-label ms-2" for="toggleTax">Display total after taxes</label>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Grid Card Layout Area -->
+<div class="container-fluid" style="max-width: 1300px; padding: 0 2rem;">
+    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
+    
+    <% for(let listing of allListings) { %>
+    
+        <div class="col">
+            <a href="/listings/<%= listing._id %>" class="listing-link" style="text-decoration: none; color: inherit;">
+                <div class="card h-100 border-0"> 
+                    
+                    <img 
+                        src="<%= listing.image?.url || 'https://via.placeholder.com/300' %>" 
+                        class="card-img-top rounded-3"
+                        style="height: 20rem; object-fit: cover;">
+                    
+                    <div class="card-img-overlay"></div>
+                    
+                    <div class="card-body px-0 pt-2"> 
+                        <p class="card-text">
+                            <span class="fs-5 fw-bold"><%= listing.title %></span> <br>
+                            <span class="text-muted">₹ <%= listing.price.toLocaleString("en-IN") %> / night</span>
+                            <i class="tax-info text-danger fw-semibold">&nbsp; &nbsp; +18% GST</i>
+                        </p>
+                    </div>
+    
+                </div>
+            </a>
+        </div>
+    
+    <% } %>
+    
+    </div>
+</div>
+
+<!-- Core Interface Interaction Scripts Block -->
+<script>
+    // 1. Carousel Arrow Click & Visibility Logics
+    const leftBtn = document.getElementById("scroll-left");
+    const rightBtn = document.getElementById("scroll-right");
+    const filtersTrack = document.getElementById("filters");
+
+    const updateArrowVisibility = () => {
+        // Toggle Left Arrow
+        if (filtersTrack.scrollLeft <= 5) {
+            leftBtn.style.display = "none";
+        } else {
+            leftBtn.style.display = "flex";
+        }
+
+        // Toggle Right Arrow
+        let maxScrollableWidth = filtersTrack.scrollWidth - filtersTrack.clientWidth;
+        if (filtersTrack.scrollLeft >= maxScrollableWidth - 5) {
+            rightBtn.style.display = "none";
+        } else {
+            rightBtn.style.display = "flex";
+        }
+    };
+
+    leftBtn.addEventListener("click", () => {
+        filtersTrack.scrollBy({ left: -240, behavior: "smooth" });
+    });
+
+    rightBtn.addEventListener("click", () => {
+        filtersTrack.scrollBy({ left: 240, behavior: "smooth" });
+    });
+
+    // Watch track movements to show/hide navigation arrows on demand
+    filtersTrack.addEventListener("scroll", updateArrowVisibility);
+    window.addEventListener("resize", updateArrowVisibility);
+    
+    // Initial runtime run check
+    setTimeout(updateArrowVisibility, 100);
+
+    // 2. Tax Information Toggle Logic
+    const taxToggle = document.getElementById("toggleTax");
+    
+    taxToggle.addEventListener("change", () => {
+        const taxInfoElements = document.querySelectorAll(".tax-info");
+        for (let info of taxInfoElements) {
+            if (taxToggle.checked) {
+                info.style.display = "inline";
+            } else {
+                info.style.display = "none";
+            }
+        }
+    });
+</script>

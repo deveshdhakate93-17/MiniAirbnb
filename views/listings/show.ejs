@@ -1,0 +1,210 @@
+<% layout("layouts/boilerplate") %>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <h2 class="fw-bold mb-4"><%= listing.title %></h2>
+
+      <img
+        src="<%= listing.image ? listing.image.url : '/images/default.jpg' %>"
+        alt="listing-image"
+        class="w-100 rounded-4 shadow-sm"
+        style="height: 420px; object-fit: cover;"
+      >
+
+      <div class="card border-0 shadow-lg rounded-4 p-4 mt-4">
+
+        <p class="text-muted fs-5">Owned By <i><%= listing.owner.username %></i></p>
+        <p><%= listing.description %></p>
+        <h3 class="fw-bold mt-3">₹ <%= listing.price.toLocaleString("en-IN") %></h3>
+        <p class="text-secondary mt-2">
+          <i class="fa-solid fa-location-dot"></i>
+          <%= listing.location %>, <%= listing.country %>
+        </p>
+
+        <hr>
+
+        <% if (currUser && currUser._id.equals(listing.owner._id)) { %>
+          <div class="d-flex gap-3 flex-wrap">
+            <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-dark rounded-pill px-4">Edit</a>
+            <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST">
+              <button class="btn btn-danger rounded-pill px-4">Delete</button>
+            </form>
+          </div>
+        <% } %>
+
+        <a href="/listings" class="btn btn-secondary rounded-pill px-4 mt-2">Back</a>
+
+      </div>
+
+      <div class="card border-0 shadow-lg rounded-4 p-4 mt-5">
+        <h4 class="fw-bold mb-3">Where you'll be</h4>
+
+        <% if (listing.geometry && listing.geometry.coordinates && listing.geometry.coordinates.length === 2) { %>
+          <div id="map" 
+               class="rounded-4" 
+               style="height: 400px;" 
+               data-coordinates="<%= JSON.stringify(listing.geometry.coordinates) %>"
+               data-title="<%= listing.title %>"
+               data-location="<%= listing.location %>"
+               data-country="<%= listing.country %>">
+          </div>
+        <% } else { %>
+          <div class="rounded-4 d-flex align-items-center justify-content-center bg-light text-muted" style="height: 200px;">
+            <div class="text-center">
+              <p class="mb-0">Map unavailable for this listing.</p>
+              <small><%= listing.location %>, <%= listing.country %></small>
+            </div>
+          </div>
+        <% } %>
+      </div>
+
+      <% if (currUser) { %>
+        <div class="card border-0 shadow-lg rounded-4 p-4 mt-5">
+          <h4 class="fw-bold mb-4">Leave a Review</h4>
+
+          <form
+            action="/listings/<%= listing._id %>/reviews"
+            method="POST"
+            novalidate
+            class="needs-validation"
+          >
+            <div class="mb-4">
+              <label class="form-label fw-semibold mb-3">Rating</label>
+              <div class="star-rating d-flex flex-row-reverse justify-content-end">
+                <input type="radio" id="5-stars" name="review[rating]" value="5" required>
+                <label for="5-stars" class="star">&#9733;</label>
+                <input type="radio" id="4-stars" name="review[rating]" value="4">
+                <label for="4-stars" class="star">&#9733;</label>
+                <input type="radio" id="3-stars" name="review[rating]" value="3">
+                <label for="3-stars" class="star">&#9733;</label>
+                <input type="radio" id="2-stars" name="review[rating]" value="2">
+                <label for="2-stars" class="star">&#9733;</label>
+                <input type="radio" id="1-star" name="review[rating]" value="1">
+                <label for="1-star" class="star">&#9733;</label>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="comment" class="form-label fw-semibold">Comment</label>
+              <textarea
+                name="review[comment]"
+                id="comment"
+                rows="5"
+                class="form-control rounded-4 shadow-sm"
+                placeholder="Share your experience..."
+                required
+              ></textarea>
+              <div class="invalid-feedback">Please add a comment.</div>
+            </div>
+
+            <button class="btn btn-dark rounded-pill px-4 py-2">Submit Review</button>
+          </form>
+        </div>
+      <% } %>
+
+      <div class="mt-5 mb-5">
+        <h3 class="fw-bold mb-4">All Reviews</h3>
+        <div class="row">
+          <% for (let review of listing.reviews) { %>
+            <div class="col-md-6 mb-4">
+              <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+
+                <h5 class="fw-bold mb-3">
+                  @<%= review.author ? review.author.username : "Guest" %>
+                </h5>
+
+                <div class="mb-3">
+                  <% for (let i = 0; i < review.rating; i++) { %>
+                    <span class="review-star">★</span>
+                  <% } %>
+                </div>
+
+                <p class="text-muted mb-3"><%= review.comment %></p>
+
+                <% if (currUser && review.author && currUser._id.equals(review.author._id)) { %>
+                  <form method="POST"
+                    action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                    <button class="btn btn-sm btn-dark rounded-pill px-3">Delete</button>
+                  </form>
+                <% } %>
+
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<% if (listing.geometry && listing.geometry.coordinates && listing.geometry.coordinates.length === 2) { %>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <script>
+    // 1. Grab the map element from the DOM
+    const mapEl = document.getElementById("map");
+
+    // 2. Safely parse the coordinates array and strings from data attributes
+    const geoCoords = JSON.parse(mapEl.dataset.coordinates);
+    const mapTitle = mapEl.dataset.title;
+    const mapLocation = mapEl.dataset.location;
+    const mapCountry = mapEl.dataset.country;
+
+    // 3. Leaflet expects [latitude, longitude]
+    const lat = geoCoords[1];
+    const lng = geoCoords[0];
+
+    // 4. Initialize Leaflet Map
+    const map = L.map("map").setView([lat, lng], 13);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    // 5. Place Marker using safe Template Literals
+    L.marker([lat, lng])
+      .addTo(map)
+      .bindPopup(`<b>${mapTitle}</b><br>${mapLocation}, ${mapCountry}`)
+      .openPopup();
+  </script>
+
+<% } %>
+
+<style>
+  .star-rating input { display: none; }
+
+  .star {
+    font-size: 2rem;
+    color: #ddd;
+    cursor: pointer;
+    transition: color 0.2s;
+    margin-right: 8px;
+  }
+
+  .star-rating input:checked ~ label,
+  .star-rating label:hover,
+  .star-rating label:hover ~ label {
+    color: #ff385c;
+  }
+
+  .review-star {
+    color: #ff385c;
+    font-size: 1.3rem;
+  }
+
+  textarea:focus {
+    border-color: #ff385c !important;
+    box-shadow: 0 0 0 0.2rem rgba(255, 56, 92, 0.2) !important;
+  }
+
+  #map { min-height: 400px; }
+
+  .card { overflow: hidden; }
+</style>

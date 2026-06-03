@@ -1,0 +1,8 @@
+{
+  "watch": ["app.js", "routes", "models", "utils"],
+  "ext": "js,json",
+  "ignore": ["public", "uploads", "node_modules"],
+  "execMap": {
+    "js": "node --no-warnings"
+  }
+}
